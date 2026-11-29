@@ -11,7 +11,7 @@ Mỗi thành viên phụ trách đúng 8 mô đun. Phạm vi dưới đây là p
 | M05 | Xem/cập nhật hồ sơ cá nhân | trang | Lưu thông tin cá nhân |
 | M06 | Đổi mật khẩu | Trang | Cập nhật mật khẩu an toàn |
 | M07 | Danh sách tài khoản | Trang | Hiển thị/tìm tài khoản theo quyền |
-| M08 | Vai trò và trạng thái tài khoản | TV1 | Quản lý quyền, khóa/mở tài khoản |
+| M08 | Vai trò và trạng thái tài khoản | Trang | Quản lý quyền, khóa/mở tài khoản |
 | M09 | Danh sách sản phẩm | M.Châu | Hiển thị sản phẩm được phép công khai |
 | M10 | Chi tiết sản phẩm | M.Châu | Hiển thị đầy đủ thông tin sản phẩm |
 | M11 | Tìm kiếm sản phẩm | M.Châu | Tìm theo từ khóa |
