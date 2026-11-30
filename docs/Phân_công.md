@@ -54,7 +54,7 @@ Mỗi mô đun cần có: Controller hoặc endpoint (nếu có), Service, Repos
 | Thành viên | Package chính |
 |---|---|
 | Trang | `features/auth/`, `features/users/` |
-| M.Châu | `features/products/` |
+| M.Châu | `features/products/` | index.html
 | Thư | `features/purchase/` |
 | Suthat | `features/rental/`, `features/contracts/` |
 | H.Châu | `features/support/`, `features/moderation/`, `features/dashboard/` |
