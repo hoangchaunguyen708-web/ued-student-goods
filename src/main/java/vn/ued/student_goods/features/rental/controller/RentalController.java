@@ -1,3 +1,4 @@
+// Suthat - M25-M29: Quản lý cho thuê đồ dùng
 package vn.ued.student_goods.features.rental.controller;
 
 import org.springframework.format.annotation.DateTimeFormat;

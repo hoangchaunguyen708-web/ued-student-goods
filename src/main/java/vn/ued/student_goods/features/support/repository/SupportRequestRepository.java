@@ -1,3 +1,4 @@
+// Suthat - M33: Gửi yêu cầu hỗ trợ
 package vn.ued.student_goods.features.support.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
