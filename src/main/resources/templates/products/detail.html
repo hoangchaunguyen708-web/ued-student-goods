@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product.productName} + ' - Student Goods'">Chi tiết sản phẩm</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { margin: 0; background: #f5f3ff; color: #2d2a3e; }
+        header {
+            background: #7c6fd6; color: white; padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header a { color: white; text-decoration: none; font-weight: 600; margin-left: 16px; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .detail-card {
+            background: white; border-radius: 20px; padding: 28px;
+            display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px;
+            box-shadow: 0 6px 20px rgba(124, 111, 214, 0.1);
+        }
+        .main-img {
+            width: 100%; height: 340px; object-fit: cover; border-radius: 14px;
+            background: #ede9fe; display: flex; align-items: center; justify-content: center;
+            color: #7c6fd6; font-weight: bold;
+        }
+        .thumb-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .thumb-row img {
+            width: 68px; height: 68px; object-fit: cover; border-radius: 8px;
+            cursor: pointer; border: 2px solid #dcd6f7;
+        }
+        .badge {
+            display: inline-block; padding: 5px 12px; border-radius: 20px;
+            font-size: 13px; font-weight: bold; background: #ede9fe; color: #6d28d9;
+        }
+        h2 { margin: 12px 0; font-size: 24px; }
+        .price { font-size: 26px; font-weight: bold; color: #7c6fd6; margin: 12px 0; }
+        .info-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+        .info-table td { padding: 8px 0; border-bottom: 1px solid #f1effa; font-size: 14px; }
+        .info-table td:first-child { color: #6b7280; width: 150px; }
+        .owner-box {
+            background: #f8f7ff; border: 1px solid #e5e0ff; border-radius: 12px;
+            padding: 14px; margin-top: 16px; font-size: 14px;
+        }
+        .btn-back {
+            display: inline-block; margin-top: 18px; padding: 10px 18px;
+            background: #7c6fd6; color: white; text-decoration: none; border-radius: 10px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <strong>STUDENT GOODS - UED</strong>
+    <div>
+        <a th:href="@{/products}">Danh sách sản phẩm</a>
+        <a th:href="@{/products/my}">Đồ dùng của tôi</a>
+    </div>
+</header>
+
+<div class="container">
+    <div class="detail-card">
+        <!-- Cột hình ảnh -->
+        <div>
+            <img id="previewImg" th:if="${product.primaryImageUrl != null}" th:src="@{${product.primaryImageUrl}}" class="main-img">
+            <div th:if="${product.primaryImageUrl == null}" class="main-img">Chưa có hình ảnh</div>
+
+            <div class="thumb-row" th:if="${!#lists.isEmpty(product.images)}">
+                <img th:each="img : ${product.images}" th:src="@{${img.imageUrl}}"
+                     onclick="document.getElementById('previewImg').src=this.src">
+            </div>
+        </div>
+
+        <!-- Cột thông tin -->
+        <div>
+            <span class="badge" th:text="${product.transactionType.label} + ' • ' + ${categoryName}">Danh mục</span>
+            <h2 th:text="${product.productName}">Tên sản phẩm</h2>
+
+            <div class="price">
+                <span th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                <small th:if="${product.transactionType.name() == 'RENT'}" style="font-size:15px; color:#666;">/ ngày</small>
+            </div>
+
+            <table class="info-table">
+                <tr th:if="${product.transactionType.name() == 'RENT'}">
+                    <td>Tiền đặt cọc:</td>
+                    <td><strong th:text="${#numbers.formatDecimal(product.depositDefault, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong></td>
+                </tr>
+                <tr>
+                    <td>Tình trạng:</td>
+                    <td th:text="${product.itemCondition}">Mới 95%</td>
+                </tr>
+                <tr>
+                    <td>Số lượng còn lại:</td>
+                    <td th:text="${product.quantity}">1</td>
+                </tr>
+                <tr>
+                    <td>Mô tả chi tiết:</td>
+                    <td th:text="${product.description != null ? product.description : 'Không có mô tả thêm.'}">Mô tả</td>
+                </tr>
+            </table>
+
+            <div class="owner-box">
+                <strong>Người đăng tin:</strong> <span th:text="${ownerInfo['fullName']}">Tên SV</span><br>
+                <span>Mã SV: <strong th:text="${ownerInfo['studentCode']}"></strong> • Khoa: <span th:text="${ownerInfo['faculty']}"></span></span><br>
+                <span>Email liên hệ: <span th:text="${ownerInfo['email']}"></span></span>
+            </div>
+
+            <a th:href="@{/products}" class="btn-back">← Quay lại danh sách</a>
+            <a th:if="${product.ownerId == currentUserId}" th:href="@{/products/{id}/edit(id=${product.id})}"
+               class="btn-back" style="background:#f59e0b; margin-left:8px;">Chỉnh sửa tin này</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
