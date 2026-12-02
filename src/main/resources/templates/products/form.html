@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${isEdit} ? 'Cập nhật sản phẩm' : 'Đăng đồ dùng mới'">Form sản phẩm</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { margin: 0; background: #f5f3ff; color: #2d2a3e; }
+        header {
+            background: #7c6fd6; color: white; padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header a { color: white; text-decoration: none; font-weight: 600; margin-left: 16px; }
+        .container { max-width: 720px; margin: 30px auto; padding: 0 20px; }
+        .form-card {
+            background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(124, 111, 214, 0.1);
+        }
+        h2 { margin-top: 0; color: #5b4ec2; }
+        .group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid #dcd6f7; border-radius: 10px; font-size: 14px;
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .btn-submit {
+            background: #7c6fd6; color: white; border: none; padding: 12px 24px;
+            border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+        .btn-cancel {
+            margin-left: 10px; color: #666; text-decoration: none; font-weight: 600;
+        }
+        .alert-err { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 16px; }
+        .img-grid { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+        .img-item {
+            border: 1px solid #e5e0ff; border-radius: 10px; padding: 8px; text-align: center; width: 135px;
+        }
+        .img-item img { width: 115px; height: 95px; object-fit: cover; border-radius: 6px; }
+        .img-btn {
+            display: block; width: 100%; margin-top: 5px; border: none; padding: 4px;
+            border-radius: 5px; font-size: 11px; cursor: pointer; color: white;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <strong>STUDENT GOODS - UED</strong>
+    <div>
+        <a th:href="@{/products}">Trang chợ sinh viên</a>
+        <a th:href="@{/products/my}">Đồ dùng của tôi</a>
+    </div>
+</header>
+
+<div class="container">
+    <div class="form-card">
+        <div th:if="${errorMsg}" class="alert-err" th:text="${errorMsg}"></div>
+
+        <h2 th:text="${isEdit} ? 'Chỉnh sửa thông tin đồ dùng' : 'Đăng bán / Cho thuê đồ dùng sinh viên'"></h2>
+
+        <form th:action="${isEdit} ? @{/products/{id}/edit(id=${productForm.id})} : @{/products/create}"
+              th:object="${productForm}" method="post" enctype="multipart/form-data">
+
+            <div class="group">
+                <label>Tên đồ dùng *</label>
+                <input type="text" th:field="*{productName}" required placeholder="Ví dụ: Giáo trình Giải tích 1, Máy tính Casio fx-580...">
+            </div>
+
+            <div class="row-2">
+                <div class="group">
+                    <label>Danh mục *</label>
+                    <select th:field="*{categoryId}" required>
+                        <option th:each="entry : ${categoryMap}" th:value="${entry.key}" th:text="${entry.value}"></option>
+                    </select>
+                </div>
+
+                <div class="group">
+                    <label>Hình thức giao dịch *</label>
+                    <select id="txType" th:field="*{transactionType}" onchange="toggleDeposit()">
+                        <option th:each="t : ${transactionTypes}" th:value="${t}" th:text="${t.label}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div class="group">
+                    <label id="priceLabel">Giá bán / Giá thuê theo ngày (VNĐ) *</label>
+                    <input type="number" th:field="*{price}" required min="0" step="1000" placeholder="Ví dụ: 50000">
+                </div>
+
+                <div class="group" id="depositGroup">
+                    <label>Tiền đặt cọc mặc định (VNĐ - dành cho đồ thuê)</label>
+                    <input type="number" th:field="*{depositDefault}" min="0" step="1000" placeholder="0">
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div class="group">
+                    <label>Số lượng *</label>
+                    <input type="number" th:field="*{quantity}" required min="1">
+                </div>
+
+                <div class="group">
+                    <label>Tình trạng đồ dùng</label>
+                    <input type="text" th:field="*{itemCondition}" placeholder="Ví dụ: Mới 95%, Còn tốt, Đã qua sử dụng">
+                </div>
+            </div>
+
+            <div class="group">
+                <label>Mô tả chi tiết</label>
+                <textarea th:field="*{description}" rows="4" placeholder="Mô tả tình trạng sử dụng, phụ kiện kèm theo, địa điểm nhận đồ tại UED..."></textarea>
+            </div>
+
+            <div class="group">
+                <label>Tải lên hình ảnh sản phẩm (có thể chọn nhiều ảnh)</label>
+                <input type="file" name="imageFiles" multiple accept="image/*">
+            </div>
+
+            <div style="margin-top: 22px;">
+                <button type="submit" class="btn-submit" th:text="${isEdit} ? 'Lưu thay đổi' : 'Đăng tin ngay'"></button>
+                <a th:href="@{/products/my}" class="btn-cancel">Hủy bỏ</a>
+            </div>
+        </form>
+
+        <!-- Quản lý ảnh hiện có khi Chỉnh sửa (M16) -->
+        <div th:if="${isEdit and existingImages != null and !#lists.isEmpty(existingImages)}" style="margin-top:30px; border-top:1px solid #eee; padding-top:20px;">
+            <label>Hình ảnh hiện tại của sản phẩm:</label>
+            <div class="img-grid">
+                <div class="img-item" th:each="img : ${existingImages}">
+                    <img th:src="@{${img.imageUrl}}">
+                    <div th:if="${img.isPrimary}" style="font-size:11px; color:#15803d; font-weight:bold; margin-top:4px;">★ Ảnh đại diện</div>
+
+                    <form th:if="${!img.isPrimary}" th:action="@{/products/{pid}/images/{iid}/primary(pid=${productForm.id}, iid=${img.id})}" method="post">
+                        <button type="submit" class="img-btn" style="background:#7c6fd6;">Đặt làm ảnh chính</button>
+                    </form>
+
+                    <form th:action="@{/products/{pid}/images/{iid}/delete(pid=${productForm.id}, iid=${img.id})}" method="post">
+                        <button type="submit" class="img-btn" style="background:#ef4444;">Xóa ảnh</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDeposit() {
+        const type = document.getElementById('txType').value;
+        document.getElementById('depositGroup').style.display = (type === 'RENT') ? 'block' : 'none';
+    }
+    toggleDeposit();
+</script>
+
+</body>
+</html>

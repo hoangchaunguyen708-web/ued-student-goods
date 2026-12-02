@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chợ đồ dùng sinh viên UED</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { margin: 0; background: #f5f3ff; color: #2d2a3e; }
+        header {
+            background: #7c6fd6; color: white; padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(124, 111, 214, 0.25);
+        }
+        header h1 { margin: 0; font-size: 22px; letter-spacing: 0.5px; }
+        .nav-links a {
+            color: white; text-decoration: none; margin-left: 16px;
+            padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 14px;
+        }
+        .nav-links a:hover { background: rgba(255,255,255,0.18); }
+        .btn-post { background: white !important; color: #7c6fd6 !important; }
+        .container { max-width: 1180px; margin: 28px auto; padding: 0 20px; }
+
+        /* Thanh tìm kiếm & lọc */
+        .filter-box {
+            background: white; padding: 20px; border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(124, 111, 214, 0.08);
+            display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr auto; gap: 12px;
+            margin-bottom: 24px;
+        }
+        .filter-box input, .filter-box select {
+            padding: 10px 12px; border: 1px solid #dcd6f7; border-radius: 10px;
+            font-size: 14px; outline: none;
+        }
+        .filter-box input:focus, .filter-box select:focus { border-color: #7c6fd6; }
+        .btn-search {
+            background: #7c6fd6; color: white; border: none; border-radius: 10px;
+            padding: 10px 20px; font-weight: bold; cursor: pointer;
+        }
+        .btn-search:hover { background: #6759c4; }
+
+        /* Lưới sản phẩm */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 20px; }
+        .card {
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.05); transition: transform 0.2s;
+            display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-4px); }
+        .card-img {
+            width: 100%; height: 190px; object-fit: cover; background: #ede9fe;
+            display: flex; align-items: center; justify-content: center; color: #7c6fd6; font-weight: bold;
+        }
+        .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+        .badge {
+            display: inline-block; padding: 4px 10px; border-radius: 20px;
+            font-size: 12px; font-weight: bold; width: fit-content; margin-bottom: 8px;
+        }
+        .badge-sell { background: #e0f2fe; color: #0369a1; }
+        .badge-rent { background: #fef3c7; color: #b45309; }
+        .card-title { font-size: 16px; font-weight: bold; margin: 0 0 8px; color: #1f1c2e; }
+        .card-price { font-size: 18px; font-weight: bold; color: #7c6fd6; margin-bottom: 6px; }
+        .card-meta { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+        .card-footer { margin-top: auto; }
+        .btn-detail {
+            display: block; text-align: center; background: #f3f0ff; color: #7c6fd6;
+            padding: 10px; border-radius: 10px; text-decoration: none; font-weight: bold;
+        }
+        .btn-detail:hover { background: #7c6fd6; color: white; }
+        .empty {
+            background: white; padding: 50px; text-align: center; border-radius: 16px; color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>STUDENT GOODS - UED</h1>
+    <div class="nav-links">
+        <a th:href="@{/products}">Khám phá đồ dùng</a>
+        <a th:href="@{/products/my}">Đồ dùng của tôi</a>
+        <a th:href="@{/products/create}" class="btn-post">+ Đăng tin mới</a>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Form tìm kiếm & lọc -->
+    <form class="filter-box" th:action="@{/products}" method="get" th:object="${filter}">
+        <input type="text" th:field="*{keyword}" placeholder="Tìm giáo trình, máy tính, laptop...">
+
+        <select th:field="*{categoryId}">
+            <option value="">-- Tất cả danh mục --</option>
+            <option th:each="entry : ${categoryMap}" th:value="${entry.key}" th:text="${entry.value}"></option>
+        </select>
+
+        <select th:field="*{transactionType}">
+            <option value="">-- Mua & Thuê --</option>
+            <option th:each="t : ${transactionTypes}" th:value="${t}" th:text="${t.label}"></option>
+        </select>
+
+        <input type="number" th:field="*{maxPrice}" placeholder="Giá tối đa (VNĐ)" min="0" step="1000">
+
+        <button type="submit" class="btn-search">Tìm kiếm</button>
+    </form>
+
+    <!-- Danh sách sản phẩm -->
+    <div th:if="${#lists.isEmpty(products)}" class="empty">
+        <h3>Chưa tìm thấy sản phẩm phù hợp!</h3>
+        <p>Thử đổi từ khóa tìm kiếm hoặc đăng món đồ đầu tiên của bạn nhé.</p>
+    </div>
+
+    <div class="grid" th:unless="${#lists.isEmpty(products)}">
+        <div class="card" th:each="p : ${products}">
+            <img th:if="${p.primaryImageUrl != null}" th:src="@{${p.primaryImageUrl}}" class="card-img" alt="Ảnh sản phẩm">
+            <div th:if="${p.primaryImageUrl == null}" class="card-img">UED Student Goods</div>
+
+            <div class="card-body">
+                <span class="badge"
+                      th:classappend="${p.transactionType.name() == 'SELL'} ? 'badge-sell' : 'badge-rent'"
+                      th:text="${p.transactionType.label}">Bán</span>
+
+                <h3 class="card-title" th:text="${p.productName}">Tên sản phẩm</h3>
+
+                <div class="card-price">
+                    <span th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                    <small th:if="${p.transactionType.name() == 'RENT'}" style="font-size:13px; color:#666;">/ ngày</small>
+                </div>
+
+                <div class="card-meta">
+                    Danh mục: <strong th:text="${categoryMap[p.categoryId]}">Danh mục</strong><br>
+                    Tình trạng: <span th:text="${p.itemCondition}">Mới</span> • SL: <span th:text="${p.quantity}">1</span>
+                </div>
+
+                <div class="card-footer">
+                    <a th:href="@{/products/{id}(id=${p.id})}" class="btn-detail">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

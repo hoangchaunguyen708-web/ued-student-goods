@@ -2,7 +2,7 @@
 
 Website quản lý, cho thuê và mua bán đồ dùng cá nhân dành cho sinh viên UED.
 
-## 1. Công nghệ hiện tại (giữ nguyên theo dự án gốc)
+## 1. Công nghệ hiện tại 
 
 - Java 21
 - Spring Boot
