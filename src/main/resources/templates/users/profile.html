@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài khoản của tôi - UED Market</title>
+    <link rel="stylesheet" th:href="@{/css/ued-market.css}">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">🎓</div>
+            <div>UED Market<small style="display:block;font-size:10.5px;color:#8e90a4;font-weight:600">ĐH Sư phạm - ĐH Đà Nẵng</small></div>
+        </div>
+        <nav class="nav">
+            <div class="nav-label">TÀI KHOẢN & BẢO MẬT</div>
+            <a th:href="@{/session}"><span class="ico">⌂</span>Phiên làm việc</a>
+            <a class="active" th:href="@{/profile}"><span class="ico">◉</span>Tài khoản của tôi</a>
+            <a th:href="@{/change-password}"><span class="ico">🔑</span>Đổi mật khẩu</a>
+
+            <div th:if="${user.role != null && user.role.roleCode == 'ADMIN'}">
+                <div class="nav-label">QUẢN TRỊ HỆ THỐNG</div>
+                <a th:href="@{/admin/users}"><span class="ico">♙</span>Quản lý tài khoản</a>
+            </div>
+        </nav>
+        <div class="side-note">
+            🎓 <b>Hồ sơ cá nhân</b><br>
+            Thông tin MSSV, khoa và số điện thoại được dùng để đối chiếu khi giao nhận và lập hợp đồng thuê đồ.
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="crumb">UED Market / <span>Tài khoản của tôi</span></div>
+            <div class="top-actions">
+                <div class="account-pill">
+                    <div class="avatar" th:text="${#strings.substring(user.fullName, 0, 1)}">U</div>
+                    <div class="account-meta">
+                        <b th:text="${user.fullName}"></b>
+                        <small th:text="${(user.studentCode != null ? user.studentCode : 'UED') + ' · ' + (user.role != null ? user.role.roleName : 'Sinh viên')}"></small>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post" style="margin:0">
+                    <button type="submit" class="btn danger small">Đăng xuất</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h2>Tài khoản của tôi</h2>
+                <p>Thông tin tài khoản và vai trò hiện tại trên hệ thống UED Market.</p>
+            </div>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert error" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+
+        <div class="panel" style="max-width:780px">
+            <div class="profile-row">
+                <div class="big-avatar" th:text="${#strings.substring(user.fullName, 0, 1)}">U</div>
+                <div>
+                    <div style="margin-bottom:5px">
+                        <span class="role-chip sv" th:text="${user.role != null ? user.role.roleName : 'Sinh viên'}"></span>
+                    </div>
+                    <b style="font-size:18px" th:text="${user.fullName}"></b>
+                    <div class="muted" style="font-size:13px">
+                        <span th:text="${user.faculty != null ? user.faculty : 'ĐH Sư phạm - ĐHĐN'}"></span> ·
+                        Mã số: <b th:text="${user.studentCode != null ? user.studentCode : 'Chưa cập nhật'}"></b>
+                    </div>
+                </div>
+            </div>
+
+            <div class="muted-line"></div>
+
+            <form th:action="@{/profile}" th:object="${profileForm}" method="post" class="form-grid">
+                <div class="form-group">
+                    <label for="fullName">Họ và tên *</label>
+                    <input id="fullName" type="text" th:field="*{fullName}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentCode">Mã số sinh viên / Mã CB</label>
+                    <input id="studentCode" type="text" th:field="*{studentCode}">
+                </div>
+
+                <div class="form-group">
+                    <label>Email hệ thống</label>
+                    <input type="text" th:value="${user.email}" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Số điện thoại liên hệ</label>
+                    <input id="phone" type="text" th:field="*{phone}">
+                </div>
+
+                <div class="form-group">
+                    <label for="faculty">Khoa / Đơn vị công tác</label>
+                    <input id="faculty" type="text" th:field="*{faculty}">
+                </div>
+
+                <div class="form-group">
+                    <label for="avatarUrl">Ảnh đại diện (URL hoặc /...)</label>
+                    <input id="avatarUrl" type="text" th:field="*{avatarUrl}">
+                </div>
+
+                <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:10px;margin-top:6px">
+                    <a class="btn light" th:href="@{/change-password}">🔑 Đổi mật khẩu</a>
+                    <button type="submit" class="btn">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>
