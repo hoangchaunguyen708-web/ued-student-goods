@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - UED Market</title>
+    <link rel="stylesheet" th:href="@{/css/ued-market.css}">
+</head>
+<body>
+<div class="auth-screen">
+    <div class="auth-card">
+        <div class="auth-left">
+            <div>
+                <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px">
+                    <span style="width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.2);display:grid;place-items:center">🎓</span>
+                    UED Market
+                </div>
+                <h2>Chợ trao đổi & cho thuê đồ dùng sinh viên ĐH Sư phạm</h2>
+                <p>Đăng nhập bằng tài khoản sinh viên UED để mua bán giáo trình, thuê thiết bị học tập và quản lý tài khoản minh bạch.</p>
+            </div>
+
+            <div class="auth-feature-box">
+                <b>✨ Hệ thống xác thực & người dùng</b><br>
+                • Đăng nhập & quản lý phiên làm việc (Session)<br>
+                • Cập nhật hồ sơ sinh viên & đổi mật khẩu<br>
+                • Quản trị tài khoản & phân quyền hệ thống
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-tabs">
+                <a class="active" th:href="@{/login}">Đăng nhập</a>
+                <a th:href="@{/register}">Đăng ký sinh viên</a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert error" th:text="${errorMessage}"></div>
+            <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+
+            <form th:action="@{/login}" th:object="${loginForm}" method="post">
+                <div class="form-group" style="margin-bottom:14px">
+                    <label for="email">Email sinh viên (@ued.udn.vn)</label>
+                    <input id="email" type="email" th:field="*{email}" required placeholder="VD: minhanh@ued.udn.vn">
+                </div>
+
+                <div class="form-group" style="margin-bottom:16px">
+                    <label for="password">Mật khẩu</label>
+                    <input id="password" type="password" th:field="*{password}" required placeholder="Nhập mật khẩu">
+                </div>
+
+                <button type="submit" class="btn" style="width:100%;padding:12px">Đăng nhập vào UED Market</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
