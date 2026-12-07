@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đồ dùng của tôi - Student Goods</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { margin: 0; background: #f5f3ff; color: #2d2a3e; }
+        header {
+            background: #7c6fd6; color: white; padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header a { color: white; text-decoration: none; font-weight: 600; margin-left: 16px; }
+        .container { max-width: 1100px; margin: 28px auto; padding: 0 20px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .btn-add {
+            background: #7c6fd6; color: white; padding: 10px 18px; border-radius: 10px;
+            text-decoration: none; font-weight: bold;
+        }
+        .alert-ok { background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; }
+        .alert-err { background: #fee2e2; color: #991b1b; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; }
+        table {
+            width: 100%; background: white; border-collapse: collapse; border-radius: 16px;
+            overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+        }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #f1effa; font-size: 14px; }
+        th { background: #ede9fe; color: #4c1d95; }
+        .thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; background: #ede9fe; }
+        .status-pill { padding: 4px 10px; border-radius: 14px; font-size: 12px; font-weight: bold; }
+        .st-APPROVED { background: #dcfce7; color: #15803d; }
+        .st-PENDING { background: #fef9c3; color: #a16207; }
+        .st-HIDDEN { background: #e5e7eb; color: #374151; }
+        .st-REJECTED { background: #fee2e2; color: #b91c1c; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-sm {
+            border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+            font-size: 12px; font-weight: bold; text-decoration: none; color: white;
+        }
+        .btn-edit { background: #3b82f6; }
+        .btn-hide { background: #6b7280; }
+        .btn-del { background: #ef4444; }
+    </style>
+</head>
+<body>
+
+<header>
+    <strong>STUDENT GOODS - UED</strong>
+    <div>
+        <a th:href="@{/products}">Trang chợ sinh viên</a>
+        <a th:href="@{/products/my}">Đồ dùng của tôi</a>
+    </div>
+</header>
+
+<div class="container">
+    <div th:if="${successMsg}" class="alert-ok" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" class="alert-err" th:text="${errorMsg}"></div>
+
+    <div class="top-bar">
+        <div>
+            <h2 style="margin:0;">Quản lý đồ dùng đã đăng</h2>
+            <small style="color:#666;">Tài khoản: <strong th:text="${currentUser['fullName']}"></strong></small>
+        </div>
+        <a th:href="@{/products/create}" class="btn-add">+ Đăng đồ dùng mới</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Ảnh</th>
+            <th>Tên sản phẩm</th>
+            <th>Hình thức</th>
+            <th>Giá</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(products)}">
+            <td colspan="6" style="text-align:center; padding:30px; color:#666;">Bạn chưa đăng sản phẩm nào.</td>
+        </tr>
+        <tr th:each="p : ${products}">
+            <td>
+                <img th:if="${p.primaryImageUrl != null}" th:src="@{${p.primaryImageUrl}}" class="thumb">
+                <span th:if="${p.primaryImageUrl == null}" style="font-size:12px; color:#888;">Không ảnh</span>
+            </td>
+            <td>
+                <a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.productName}"
+                   style="font-weight:bold; color:#2d2a3e; text-decoration:none;"></a><br>
+                <small style="color:#777;" th:text="${categoryMap[p.categoryId]}"></small>
+            </td>
+            <td th:text="${p.transactionType.label}">Bán</td>
+            <td th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</td>
+            <td>
+                <span class="status-pill" th:classappend="'st-' + ${p.productStatus.name()}"
+                      th:text="${p.productStatus.label}">Chờ duyệt</span>
+                <div th:if="${p.rejectionReason != null}" style="color:#b91c1c; font-size:12px; margin-top:4px;"
+                     th:text="'Lý do: ' + ${p.rejectionReason}"></div>
+            </td>
+            <td>
+                <div class="actions">
+                    <a th:href="@{/products/{id}/edit(id=${p.id})}" class="btn-sm btn-edit">Sửa</a>
+
+                    <form th:action="@{/products/{id}/toggle-hide(id=${p.id})}" method="post" style="margin:0;">
+                        <button type="submit" class="btn-sm btn-hide"
+                                th:text="${p.productStatus.name() == 'HIDDEN'} ? 'Hiện lại' : 'Tạm ẩn'">Ẩn</button>
+                    </form>
+
+                    <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" style="margin:0;"
+                          onsubmit="return confirm('Bạn chắc chắn muốn xóa sản phẩm này?');">
+                        <button type="submit" class="btn-sm btn-del">Xóa</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
