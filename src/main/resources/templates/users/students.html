@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Tìm kiếm sinh viên', ~{::content})}">
+<body><th:block th:fragment="content">
+  <div class="page-head"><div><div class="eyebrow">CỘNG ĐỒNG UED</div><h1>Tìm kiếm sinh viên</h1><p class="muted">Tìm tài khoản sinh viên đang hoạt động trên UED Market.</p></div></div>
+  <form method="get" th:action="@{/students}" class="searchbar" style="margin-bottom:20px">
+    <input type="search" name="q" th:value="${q}" placeholder="Nhập họ tên, mã sinh viên hoặc khoa..." maxlength="100">
+    <button class="btn" type="submit">Tìm kiếm</button>
+    <a class="btn line" th:href="@{/students}">Xóa lọc</a>
+  </form>
+  <p class="muted small" th:text="${#lists.size(students)} + ' sinh viên phù hợp'">0 sinh viên</p>
+  <div class="grid cards" th:if="${!#lists.isEmpty(students)}">
+    <article class="card" th:each="student : ${students}">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div class="avatar" th:text="${student.initials}">SV</div>
+        <div style="min-width:0"><h3 style="margin:0" th:text="${student.fullName}">Họ tên</h3><div class="muted small" th:text="${student.faculty}">Khoa</div></div>
+      </div>
+      <p class="muted small" th:text="'Mã sinh viên: ' + ${student.studentCode}">MSSV</p>
+      <a class="btn line block" th:href="@{/students/{id}(id=${student.userId})}">Xem hồ sơ</a>
+    </article>
+  </div>
+  <div class="card" th:if="${#lists.isEmpty(students)}"><p class="muted">Không tìm thấy sinh viên phù hợp.</p></div>
+</th:block></body></html>

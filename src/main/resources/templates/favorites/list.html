@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Đồ dùng đã lưu', ~{::content})}">
+<body><th:block th:fragment="content">
+  <div class="page-head"><div><div class="eyebrow">Bộ sưu tập cá nhân</div><h1>Đồ dùng đã lưu</h1><p>Những sản phẩm bạn đã đánh dấu yêu thích.</p></div></div>
+  <div class="pgrid" th:if="${!#lists.isEmpty(favorites)}">
+    <th:block th:each="f : ${favorites}"><article th:replace="~{fragments/ui :: productCard(${f.product})}"></article></th:block>
+  </div>
+  <div class="card empty" th:if="${#lists.isEmpty(favorites)}">
+    <h3>Bạn chưa lưu sản phẩm nào</h3><p class="muted">Nhấn biểu tượng trái tim trên sản phẩm để lưu lại và xem tại đây.</p>
+    <a class="btn" th:href="@{/products}">Khám phá sản phẩm</a>
+  </div>
+</th:block></body></html>

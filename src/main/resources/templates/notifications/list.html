@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Thông báo', ~{::content})}">
+<body><th:block th:fragment="content">
+  <div class="page-head"><div><div class="eyebrow">Cập nhật tài khoản</div><h1>Thông báo</h1><p>Các cập nhật liên quan đến hoạt động của bạn trên UED Market.</p></div>
+    <form th:if="${!#lists.isEmpty(notifications)}" th:action="@{/notifications/read-all}" method="post">
+      <input type="hidden" name="_csrf" th:value="${csrf}"><button class="btn line" type="submit">Đánh dấu tất cả đã đọc</button>
+    </form>
+  </div>
+  <div class="notification-list" th:if="${!#lists.isEmpty(notifications)}">
+    <article class="notification-item" th:each="n : ${notifications}" th:classappend="${!n.read} ? 'unread'">
+      <span class="notification-dot"></span>
+      <div class="notification-copy"><b th:text="${n.title}">Tiêu đề</b><p th:text="${n.content}">Nội dung</p><small th:text="${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}">Ngày</small></div>
+      <a class="btn line small" th:if="${n.targetUrl != null and !#strings.isEmpty(n.targetUrl)}" th:href="${n.targetUrl}">Xem</a>
+      <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.notificationId})}" method="post">
+        <input type="hidden" name="_csrf" th:value="${csrf}"><button class="btn line small" type="submit">Đã đọc</button>
+      </form>
+    </article>
+  </div>
+  <div class="card empty" th:if="${#lists.isEmpty(notifications)}"><h3>Chưa có thông báo</h3><p class="muted">Khi có cập nhật mới, thông báo sẽ xuất hiện tại đây.</p></div>
+</th:block></body></html>
